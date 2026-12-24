@@ -1,118 +1,565 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Performance Feedback</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Performance Feedback</title>
   <style>
+    :root {
+      --bg: #f3f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #dbe2ea;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-soft-text: #1d4ed8;
+
+      --strength-bg: #ecfdf5;
+      --strength-border: #6ee7b7;
+      --strength-title: #065f46;
+      --strength-text: #064e3b;
+
+      --weakness-bg: #fff7ed;
+      --weakness-border: #fdba74;
+      --weakness-title: #9a3412;
+      --weakness-text: #7c2d12;
+
+      --chip-bg: #e2e8f0;
+      --chip-text: #1e293b;
+      --chip-hover: #cbd5e1;
+
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: #1e3a5f;
+      --primary-soft-text: #bfdbfe;
+
+      --strength-bg: #06281e;
+      --strength-border: #10b981;
+      --strength-title: #6ee7b7;
+      --strength-text: #d1fae5;
+
+      --weakness-bg: #2e1808;
+      --weakness-border: #f97316;
+      --weakness-title: #fdba74;
+      --weakness-text: #ffedd5;
+
+      --chip-bg: #273449;
+      --chip-text: #f1f5f9;
+      --chip-hover: #3b4c68;
+
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     }
+
     body {
-      background-color: #f4f6f8;
-      display: flex;
-      justify-content: center;
-      align-items: center;
+      background-color: var(--bg);
+      color: var(--text);
       min-height: 100vh;
-      padding: 20px;
+      padding: 24px 16px 48px;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
+
     .container {
-      background: #ffffff;
-      padding: 28px;
-      border-radius: 12px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-      width: 100%;
-      max-width: 480px;
+      max-width: 960px;
+      margin: 0 auto;
     }
-    h1 {
-      font-size: 22px;
-      margin-bottom: 8px;
-      color: #1f2937;
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
     }
-    p {
+
+    .header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .header p {
       font-size: 14px;
-      color: #6b7280;
-      margin-bottom: 20px;
+      color: var(--text-muted);
+      margin-top: 4px;
     }
+
+    .theme-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: all 0.2s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 780px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
     label {
       display: block;
       font-size: 14px;
-      font-weight: bold;
+      font-weight: 600;
+      color: var(--text);
       margin-bottom: 6px;
-      color: #374151;
     }
-    input, select, textarea {
+
+    input[type="text"],
+    select,
+    textarea {
       width: 100%;
-      padding: 10px;
-      margin-bottom: 16px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
+      padding: 10px 12px;
       font-size: 14px;
+      color: var(--text);
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      outline: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
     }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--primary);
+    }
+
     textarea {
       resize: vertical;
-      min-height: 90px;
+      min-height: 82px;
+      line-height: 1.5;
     }
-    button {
+
+    .chips-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .chip {
+      background: var(--chip-bg);
+      color: var(--chip-text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .chip:hover {
+      background: var(--chip-hover);
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
       width: 100%;
       padding: 12px;
-      background-color: #2563eb;
-      color: white;
+      background: var(--primary);
+      color: #ffffff;
       border: none;
-      border-radius: 8px;
+      border-radius: 10px;
       font-size: 15px;
-      font-weight: bold;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px;
+      background: var(--primary-soft);
+      color: var(--primary-soft-text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
       cursor: pointer;
     }
-    button:hover {
-      background-color: #1d4ed8;
+
+    .btn-secondary:hover {
+      opacity: 0.9;
     }
-    #message {
-      margin-top: 14px;
+
+    .result-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
       font-size: 14px;
-      color: #059669;
+      line-height: 1.65;
+      color: var(--text);
+      white-space: pre-line;
+      min-height: 100px;
+      margin-bottom: 14px;
+    }
+
+    .sw-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .sw-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sw-card {
+      border-radius: 10px;
+      padding: 12px 14px;
+      border: 1px solid transparent;
+    }
+
+    .sw-card.strength {
+      background: var(--strength-bg);
+      border-color: var(--strength-border);
+      color: var(--strength-text);
+    }
+
+    .sw-card.strength h3 {
+      color: var(--strength-title);
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .sw-card.weakness {
+      background: var(--weakness-bg);
+      border-color: var(--weakness-border);
+      color: var(--weakness-text);
+    }
+
+    .sw-card.weakness h3 {
+      color: var(--weakness-title);
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .sw-card p {
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    .compare-card {
+      margin-top: 20px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .compare-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .compare-box h4 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .compare-box p {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .copy-status {
+      font-size: 13px;
+      color: var(--strength-title);
       text-align: center;
-      font-weight: bold;
+      margin-top: 8px;
+      min-height: 18px;
+      font-weight: 600;
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Đánh giá & Góp ý (Performance Feedback)</h1>
-    <p>Điền thông tin bên dưới để gửi phản hồi của bạn.</p>
+    <header class="header">
+      <div>
+        <h1>Đánh giá Hiệu suất Nhân viên</h1>
+        <p>Tạo nhận xét chuyên nghiệp và so sánh tiến độ làm việc</p>
+      </div>
+      <button type="button" id="themeToggle" class="theme-btn">🌙 Chế độ tối</button>
+    </header>
 
-    <form id="feedbackForm">
-      <label for="name">Tên của bạn</label>
-      <input type="text" id="name" placeholder="Nhập tên..." required>
+    <div class="grid">
+      <section class="card">
+        <h2 class="card-title">Thông tin đánh giá</h2>
 
-      <label for="rating">Mức độ hài lòng</label>
-      <select id="rating" required>
-        <option value="5">5 - Rất tốt</option>
-        <option value="4">4 - Tốt</option>
-        <option value="3">3 - Bình thường</option>
-        <option value="2">2 - Chưa tốt</option>
-        <option value="1">1 - Rất tệ</option>
-      </select>
+        <div class="field">
+          <label for="empName">Tên nhân viên</label>
+          <input type="text" id="empName" placeholder="Nhập họ và tên nhân viên..." />
+        </div>
 
-      <label for="comment">Nội dung góp ý</label>
-      <textarea id="comment" placeholder="Viết góp ý tại đây..." required></textarea>
+        <div class="field">
+          <label for="empRole">Vị trí công việc</label>
+          <input type="text" id="empRole" placeholder="Ví dụ: Chuyên viên Marketing" />
+        </div>
 
-      <button type="submit">Gửi phản hồi</button>
-    </form>
+        <span class="chips-label">Mẫu gợi ý nhanh</span>
+        <div class="chips">
+          <button type="button" class="chip" data-strength="Chủ động trong công việc, hoàn thành đúng hạn các mục tiêu đề ra." data-weakness="Cần cải thiện kỹ năng giao tiếp và phối hợp liên phòng ban.">Đúng hạn &amp; chủ động</button>
+          <button type="button" class="chip" data-strength="Tư duy sáng tạo tốt, thường xuyên đề xuất giải pháp mới hiệu quả." data-weakness="Đôi lúc còn trễ tiến độ khi xử lý nhiều đầu việc cùng lúc.">Sáng tạo &amp; linh hoạt</button>
+          <button type="button" class="chip" data-strength="Hỗ trợ đồng đội nhiệt tình, giữ thái độ tích cực và chuyên nghiệp." data-weakness="Cần nâng cao kỹ năng phân tích dữ liệu và lập báo cáo định kỳ.">Phối hợp tốt</button>
+        </div>
 
-    <div id="message"></div>
+        <div class="field">
+          <label for="strengthInput">Điểm mạnh</label>
+          <textarea id="strengthInput" placeholder="Nhập điểm mạnh nổi bật..."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="weaknessInput">Điểm yếu</label>
+          <textarea id="weaknessInput" placeholder="Nhập điểm cần cải thiện..."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="toneSelect">Giọng văn nhận xét</label>
+          <select id="toneSelect">
+            <option value="professional">Chuyên nghiệp &amp; khách quan</option>
+            <option value="encouraging">Động viên &amp; xây dựng</option>
+            <option value="direct">Ngắn gọn &amp; đi thẳng vào vấn đề</option>
+          </select>
+        </div>
+
+        <button type="button" id="generateBtn" class="btn-primary">Tạo nhận xét đánh giá</button>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Bản nhận xét hoàn chỉnh</h2>
+
+        <div class="sw-grid">
+          <div class="sw-card strength">
+            <h3>Điểm mạnh</h3>
+            <p id="previewStrength">Chưa có dữ liệu.</p>
+          </div>
+          <div class="sw-card weakness">
+            <h3>Điểm yếu</h3>
+            <p id="previewWeakness">Chưa có dữ liệu.</p>
+          </div>
+        </div>
+
+        <label for="finalOutput">Nội dung nhận xét</label>
+        <div id="finalOutput" class="result-box">Nhấn "Tạo nhận xét đánh giá" để tạo bản nhận xét hoàn chỉnh.</div>
+
+        <button type="button" id="copyBtn" class="btn-secondary">Sao chép nhận xét</button>
+        <div id="copyStatus" class="copy-status"></div>
+      </section>
+    </div>
+
+    <section class="card compare-card">
+      <h2 class="card-title">So sánh hiện tại với quá khứ</h2>
+      <div class="field" style="max-width: 340px;">
+        <label for="compareEmployee">Chọn nhân viên</label>
+        <select id="compareEmployee">
+          <option value="an">Nguyễn Văn An - Chuyên viên Kinh doanh</option>
+          <option value="linh">Trần Thị Linh - Thiết kế đồ họa</option>
+          <option value="minh">Lê Hoàng Minh - Lập trình viên</option>
+        </select>
+      </div>
+
+      <div class="compare-grid">
+        <div class="compare-box">
+          <h4>Quá khứ</h4>
+          <p id="pastText"></p>
+        </div>
+        <div class="compare-box">
+          <h4>Hiện tại</h4>
+          <p id="currentText"></p>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script>
-    document.getElementById("feedbackForm").addEventListener("submit", function(event) {
-      event.preventDefault();
-      const name = document.getElementById("name").value.trim();
-      document.getElementById("message").textContent = "Cảm ơn " + name + "! Phản hồi của bạn đã được ghi nhận.";
-      this.reset();
+    const themeToggle = document.getElementById("themeToggle");
+    themeToggle.addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      const isDark = document.body.classList.contains("dark");
+      themeToggle.textContent = isDark ? "☀️ Chế độ sáng" : "🌙 Chế độ tối";
     });
+
+    const strengthInput = document.getElementById("strengthInput");
+    const weaknessInput = document.getElementById("weaknessInput");
+    const previewStrength = document.getElementById("previewStrength");
+    const previewWeakness = document.getElementById("previewWeakness");
+
+    function updatePreview() {
+      previewStrength.textContent = strengthInput.value.trim() || "Chưa có dữ liệu.";
+      previewWeakness.textContent = weaknessInput.value.trim() || "Chưa có dữ liệu.";
+    }
+
+    strengthInput.addEventListener("input", updatePreview);
+    weaknessInput.addEventListener("input", updatePreview);
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        strengthInput.value = chip.dataset.strength;
+        weaknessInput.value = chip.dataset.weakness;
+        updatePreview();
+      });
+    });
+
+    const empName = document.getElementById("empName");
+    const empRole = document.getElementById("empRole");
+    const toneSelect = document.getElementById("toneSelect");
+    const finalOutput = document.getElementById("finalOutput");
+
+    document.getElementById("generateBtn").addEventListener("click", () => {
+      const name = empName.value.trim() || "Nhân viên";
+      const role = empRole.value.trim();
+      const strength = strengthInput.value.trim() || "Hoàn thành tốt các nhiệm vụ được giao.";
+      const weakness = weaknessInput.value.trim() || "Cần tiếp tục tối ưu hiệu suất trong giai đoạn tới.";
+      const tone = toneSelect.value;
+
+      const roleText = role ? ` (${role})` : "";
+      let message = "";
+
+      if (tone === "professional") {
+        message = `Đánh giá hiệu suất làm việc của ${name}${roleText}:\n\n`
+          + `• Điểm mạnh: ${strength}\n`
+          + `• Điểm yếu: ${weakness}\n\n`
+          + `Định hướng: Tiếp tục duy trì thế mạnh hiện có và xây dựng kế hoạch cụ thể để khắc phục các điểm còn hạn chế.`;
+      } else if (tone === "encouraging") {
+        message = `Gửi ${name}${roleText},\n\n`
+          + `Trong thời gian qua, bạn đã thể hiện rất tốt ở các điểm sau: ${strength}\n`
+          + `Bên cạnh đó, để phát triển toàn diện hơn nữa, bạn có thể chú ý thêm: ${weakness}\n\n`
+          + `Rất trân trọng sự đóng góp của bạn và chúc bạn tiếp tục đạt nhiều bước tiến mới!`;
+      } else {
+        message = `${name}${roleText}\n`
+          + `Điểm mạnh: ${strength}\n`
+          + `Điểm yếu: ${weakness}`;
+      }
+
+      finalOutput.textContent = message;
+      updatePreview();
+    });
+
+    const copyStatus = document.getElementById("copyStatus");
+    document.getElementById("copyBtn").addEventListener("click", () => {
+      const text = finalOutput.textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        copyStatus.textContent = "Đã sao chép nhận xét!";
+        setTimeout(() => { copyStatus.textContent = ""; }, 2000);
+      });
+    });
+
+    const historyData = {
+      an: {
+        past: "Hoàn thành chỉ tiêu cơ bản nhưng kỹ năng chốt đơn và theo sát khách hàng cũ còn chưa đồng đều.",
+        current: "Chủ động chăm sóc khách hàng, vượt 15% chỉ tiêu và phối hợp nhịp nhàng với đội Marketing."
+      },
+      linh: {
+        past: "Thiết kế sáng tạo nhưng thường xuyên cần chỉnh sửa nhiều lần do chưa bám sát yêu cầu ban đầu.",
+        current: "Nắm bắt yêu cầu nhanh, đảm bảo tiến độ bàn giao đúng hạn và nâng cao chất lượng thẩm mỹ."
+      },
+      minh: {
+        past: "Xử lý tốt các tác vụ lập trình độc lập nhưng ít trao đổi tiến độ khi gặp vướng mắc kỹ thuật.",
+        current: "Chủ động cập nhật tiến độ, viết mã sạch và hỗ trợ hiệu quả cho các thành viên mới."
+      }
+    };
+
+    const compareEmployee = document.getElementById("compareEmployee");
+    const pastText = document.getElementById("pastText");
+    const currentText = document.getElementById("currentText");
+
+    function renderComparison() {
+      const data = historyData[compareEmployee.value];
+      pastText.textContent = data.past;
+      currentText.textContent = data.current;
+    }
+
+    compareEmployee.addEventListener("change", renderComparison);
+    renderComparison();
   </script>
 </body>
 </html>
